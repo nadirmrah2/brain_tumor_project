@@ -1,0 +1,13 @@
+venv/
+frontend/venv/
+__pycache__/
+*.pyc
+*.h5
+*.pth
+saved_models/
+.env
+.DS_Store
+*.log
+*.zip
+*.tar
+*.gz
