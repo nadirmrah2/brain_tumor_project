@@ -6,136 +6,78 @@
     <title>NeuroScan AI | Stealth Pro</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #3b82f6;
-            --accent: #8b5cf6;
-            --text: #f1f5f9;
-        }
-
-        body {
-            /* This is your background photo */
-            background: linear-gradient(rgba(10, 11, 16, 0.85), rgba(10, 11, 16, 0.85)), 
-                        url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=2000');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            color: var(--text);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            min-height: 100vh;
-            margin: 0;
-        }
-
-        /* Glassmorphism Effect */
-        .glass-card {
-            background: rgba(30, 41, 59, 0.7); /* See-through blue-grey */
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 28px;
-            padding: 35px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            height: 100%;
-        }
-
-        .navbar-blur {
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 15px 40px;
-        }
-
-        /* The Scanner UI */
-        .scanner-container {
-            background: #000;
-            border-radius: 20px;
-            overflow: hidden;
-            position: relative;
-            margin: 20px 0;
-            display: none;
-            border: 2px solid var(--primary);
-        }
-
-        #imagePreview { width: 100%; opacity: 0.8; display: block; }
-
-        .laser-line {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 4px;
-            background: var(--primary);
-            box-shadow: 0 0 25px var(--primary), 0 0 45px var(--primary);
-            z-index: 10;
-            display: none;
-        }
-
-        @keyframes scanMove { 0% { top: 0; } 100% { top: 100%; } }
-        .scanning .laser-line { display: block; animation: scanMove 2s infinite ease-in-out; }
-
-        /* Reference Image (Right Side) */
-        .ref-frame {
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .ref-frame img {
-            width: 100%;
-            filter: hue-rotate(190deg) brightness(1.1);
-            transition: 0.5s;
-        }
-
-        /* Buttons & Badges */
-        .btn-glow {
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            border: none; color: white; font-weight: 700;
-            padding: 18px; border-radius: 16px; width: 100%;
-            letter-spacing: 1px; transition: 0.3s;
-            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
-        }
-
-        .btn-glow:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(59, 130, 246, 0.5); }
-
-        .res-box {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 16px;
-            padding: 20px;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <nav class="navbar-blur d-flex justify-content-between align-items-center mb-5">
+    <nav id="mainNav" class="navbar-blur d-none justify-content-between align-items-center mb-5">
         <h3 class="m-0 fw-bold" style="letter-spacing: -1px;">NEURO<span style="color: var(--primary)">SCAN</span></h3>
-        <div class="badge border border-primary text-primary px-3 py-2 rounded-pill small">AI CORE ACTIVE</div>
+        <div class="d-flex align-items-center gap-3">
+            <span id="userBadge" class="badge border border-primary text-primary px-3 py-2 rounded-pill small">Chargement...</span>
+            <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="logout()">Déconnexion</button>
+        </div>
     </nav>
 
     <div class="container pb-5">
-        <div class="row g-5">
-            
-            <div class="col-lg-7">
-                <div class="glass-card">
-                    <h4 class="fw-bold mb-4">Input & Analyse</h4>
-                    
-                    <div id="dropZone" class="py-5 text-center rounded-4 border-2 border-dashed border-secondary mb-3" style="cursor: pointer;" onclick="document.getElementById('imageSelect').click()">
-                        <div class="opacity-50">
-                            <p class="fs-2 mb-0">+</p>
-                            <p>CHARGER UNE IMAGE IRM</p>
+        
+        <div id="authContainer" class="row justify-content-center">
+            <div id="loginView" class="col-md-5 mt-5">
+                <div class="glass-card text-center">
+                    <h3 class="fw-bold mb-4">NEURO<span style="color: var(--primary)">SCAN</span> AI</h3>
+                    <form onsubmit="handleLogin(event)">
+                        <div class="mb-3 text-start">
+                            <label class="form-label small opacity-70">Identifiant (Username)</label>
+                            <input type="text" id="loginUser" class="form-control bg-dark text-white border-secondary py-2" required>
                         </div>
-                    </div>
+                        <div class="mb-4 text-start">
+                            <label class="form-label small opacity-70">Mot de passe</label>
+                            <input type="password" id="loginPass" class="form-control bg-dark text-white border-secondary py-2" required>
+                        </div>
+                        <button type="submit" class="btn-glow mb-3">SE CONNECTER</button>
+                    </form>
+                    <p class="small opacity-70">Nouveau sur le système ? <a href="#" class="text-primary" onclick="toggleAuthViews(true)">Créer un compte</a></p>
+                </div>
+            </div>
 
+            <div id="registerView" class="col-md-5 mt-5 d-none">
+                <div class="glass-card text-center">
+                    <h3 class="fw-bold mb-4">INSCRIPTION</h3>
+                    <form onsubmit="handleRegister(event)">
+                        <div class="mb-3 text-start">
+                            <label class="form-label small opacity-70">Nom complet : nom prenom</label>
+                            <input type="text" id="regFullName" class="form-control bg-dark text-white border-secondary py-2" required>
+                        </div>
+                        <div class="mb-3 text-start">
+                            <label class="form-label small opacity-70">identifiant (Ex: Dr. Martin)</label>
+                            <input type="text" id="regUser" class="form-control bg-dark text-white border-secondary py-2" required>
+                        </div>
+                        <div class="mb-4 text-start">
+                            <label class="form-label small opacity-70">Mot de passe</label>
+                            <input type="password" id="regPass" class="form-control bg-dark text-white border-secondary py-2" required>
+                        </div>
+                        <button type="submit" class="btn-glow mb-3">S'ENREGISTRER</button>
+                    </form>
+                    <p class="small opacity-70">Déjà inscrit ? <a href="#" class="text-primary" onclick="toggleAuthViews(false)">Se connecter</a></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="doctorView" class="row g-5 d-none">
+            <div class="col-lg-6">
+                <div class="glass-card">
+                    <h4 class="fw-bold mb-4">Analyse Neurologique</h4>
+                    <div id="dropZone" class="py-5 text-center rounded-4 border-2 border-dashed border-secondary mb-3" style="cursor: pointer;" onclick="document.getElementById('imageSelect').click()">
+                        <p class="fs-2 mb-0">+</p>
+                        <p class="small">CHARGER UNE IMAGE IRM</p>
+                    </div>
                     <div id="scanWindow" class="scanner-container">
                         <div class="laser-line"></div>
-                        <img id="imagePreview" src="#">
+                        <img id="imagePreview" src="#" alt="Aperçu">
                     </div>
-
                     <input type="file" id="imageSelect" hidden accept="image/*" onchange="previewFile()">
-
-                    <button class="btn-glow mt-2" id="btnMain" onclick="startScan()">
+                    <button class="btn-glow mt-2" id="btnMain" onclick="startScan(event)">
                         <span id="btnText">DÉMARRER LE DIAGNOSTIC</span>
-                        <div class="spinner-border spinner-border-sm d-none" id="loader"></div>
                     </button>
-
                     <div id="resultsArea" class="mt-4 d-none">
                         <div class="res-box">
                             <div class="row">
@@ -152,95 +94,96 @@
                     </div>
                 </div>
             </div>
-
-            <div class="col-lg-5">
+            
+            <div class="col-lg-6">
                 <div class="glass-card">
-                    <h5 class="fw-bold mb-3">CARTE DE RÉFÉRENCE</h5>
-                    <div class="ref-frame mb-4">
-                        <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&q=80&w=1000" alt="Reference MRI">
+                    <h4 class="fw-bold mb-4">Votre Historique d'Analyses</h4>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped small">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Diagnostic</th>
+                                    <th>Confiance</th>
+                                    <th>Validation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userHistoryTable"></tbody>
+                        </table>
                     </div>
-                    
-                    <div class="border-top border-secondary pt-4">
-                        <h6 class="fw-bold text-primary mb-3">PARAMÈTRES SYSTÈME</h6>
-                        <div class="d-flex justify-content-between mb-2 small">
-                            <span class="opacity-50">Séquenceur:</span>
-                            <span>CNN_V4_ULTRA</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="adminView" class="row g-4 d-none">
+            <div class="col-12">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="glass-card text-center p-3">
+                            <small class="opacity-60">ANALYSES TOTALES</small>
+                            <h2 id="statTotal" class="fw-bold text-primary">0</h2>
                         </div>
-                        <div class="d-flex justify-content-between mb-2 small">
-                            <span class="opacity-50">Précision:</span>
-                            <span class="text-success">94.2%</span>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-card text-center p-3">
+                            <small class="opacity-60">CAS POSITIFS RATIO</small>
+                            <h2 id="statPositives" class="fw-bold text-danger">0%</h2>
                         </div>
-                        <div class="d-flex justify-content-between small">
-                            <span class="opacity-50">Traitement:</span>
-                            <span>GPU ACCELERATED</span>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-card text-center p-3">
+                            <small class="opacity-60">EN ATTENTE DE VALIDATION</small>
+                            <h2 id="statPending" class="fw-bold text-warning">0</h2>
                         </div>
                     </div>
                 </div>
             </div>
 
+            <div class="col-lg-8">
+                <div class="glass-card" style="height: 100%;">
+                    <h4 class="fw-bold mb-4">Gestion des Prédictions & Traçabilité</h4>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped align-middle small">
+                            <thead>
+                                <tr>
+                                    <th>Horodatage</th>
+                                    <th>Médecin</th>
+                                    <th>Prédiction</th>
+                                    <th>Confiance</th>
+                                    <th>Statut</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminAuditLogTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass-card" style="height: 100%;">
+                    <h4 class="fw-bold mb-4">Gestion des Utilisateurs</h4>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped align-middle small">
+                            <thead>
+                                <tr>
+                                    <th>Nom / Identifiant</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
+
     </div>
 
-    <script>
-        function previewFile() {
-            const file = document.getElementById('imageSelect').files[0];
-            const preview = document.getElementById('imagePreview');
-            const window = document.getElementById('scanWindow');
-            const drop = document.getElementById('dropZone');
-            
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    preview.src = e.target.result;
-                    window.style.display = "block";
-                    drop.style.display = "none";
-                };
-                reader.readAsDataURL(file);
-            }
-        }
+    <footer class="text-center py-2 fixed-bottom bg-dark text-danger small border-top border-secondary fw-bold" style="font-size: 0.75rem; letter-spacing: 0.3px;">
+        ⚠️ Système expérimental à des fins de recherche académique uniquement. Ne constitue pas un dispositif médical. Ne pas utiliser pour le diagnostic. Consultez toujours un professionnel de santé qualifié.
+    </footer>
 
-        async function startScan() {
-            const fileInput = document.getElementById('imageSelect');
-            if (!fileInput.files[0]) return alert("Veuillez charger une image.");
-
-            const window = document.getElementById('scanWindow');
-            const loader = document.getElementById('loader');
-            const text = document.getElementById('btnText');
-            const results = document.getElementById('resultsArea');
-
-            // Set UI State
-            loader.classList.remove('d-none');
-            text.innerText = "TRAITEMENT...";
-            window.classList.add('scanning');
-            results.classList.add('d-none');
-
-            const formData = new FormData();
-            formData.append("file", fileInput.files[0]);
-
-            try {
-                const response = await fetch("http://127.0.0.1:8000/predict", { method: "POST", body: formData });
-                const data = await response.json();
-
-                document.getElementById('resStatus').innerText = data.prediction;
-                document.getElementById('resConf').innerText = data.confidence;
-                
-                // Colors based on result
-                document.getElementById('resStatus').className = (data.prediction === "Sain") ? "fw-bold text-success" : "fw-bold text-danger";
-
-                setTimeout(() => {
-                    results.classList.remove('d-none');
-                    window.classList.remove('scanning');
-                    loader.classList.add('d-none');
-                    text.innerText = "NOUVELLE ANALYSE";
-                }, 1500);
-
-            } catch (e) {
-                alert("Backend non détecté. Vérifiez main.py");
-                loader.classList.add('d-none');
-                text.innerText = "RÉESSAYER";
-                window.classList.remove('scanning');
-            }
-        }
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
